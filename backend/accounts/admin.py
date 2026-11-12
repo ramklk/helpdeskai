@@ -9,4 +9,3 @@ class HelpDeskUserAdmin(UserAdmin):
 
 admin.site.register(Organization)
 admin.site.register(Department)
-
