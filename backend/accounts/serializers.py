@@ -2,7 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import Department, Organization, User
-
+from django.db import transaction
 
 class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
@@ -43,11 +43,17 @@ class RegisterOrganizationSerializer(serializers.Serializer):
         validate_password(attrs["password"])
         return attrs
 
-    def create(self, data):
-        org = Organization.objects.create(name=data["organization_name"])
+    @transaction.atomic
+    def create(self, validated_data):
+        organization = Organization.objects.create(
+            name=validated_data["organization_name"]
+        )
         return User.objects.create_user(
-            username=data["username"], email=data["email"], password=data["password"],
-            organization=org, role=User.Role.ADMIN,
+            username=validated_data["username"],
+            email=validated_data["email"],
+            password=validated_data["password"],
+            organization=organization,    
+            role=User.Role.ADMIN,
         )
 
 
